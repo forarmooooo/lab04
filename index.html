@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Data Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-chart-line"></i> API Data Dashboard</h1>
+            <p>แดชบอร์ดแสดงข้อมูลจาก API ต่างๆ พร้อมกราฟแบบ Interactive</p>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="overview">ภาพรวม</button>
+            <button class="tab-btn" data-tab="users">ผู้ใช้งาน</button>
+            <button class="tab-btn" data-tab="products">สินค้า</button>
+            <button class="tab-btn" data-tab="posts">โพสต์</button>
+            <button class="tab-btn" data-tab="weather">อากาศ</button>
+        </nav>
+
+        <main class="main-content">
+            <!-- Overview Tab -->
+            <div class="tab-content active" id="overview">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-users">0</h3>
+                            <p>ผู้ใช้งานทั้งหมด</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-products">0</h3>
+                            <p>สินค้าทั้งหมด</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="total-posts">0</h3>
+                            <p>โพสต์ทั้งหมด</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="avg-price">$0</h3>
+                            <p>ราคาเฉลี่ย</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>การกระจายตัวของหมวดหมู่สินค้า</h3>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>ช่วงราคาสินค้า</h3>
+                        <canvas id="priceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div class="tab-content" id="users">
+                <div class="section-header">
+                    <h2><i class="fas fa-users"></i> ข้อมูลผู้ใช้งาน</h2>
+                    <button class="refresh-btn" onclick="loadUsers()">
+                        <i class="fas fa-sync-alt"></i> รีเฟรช
+                    </button>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>การกระจายตัวตามเพศ</h3>
+                        <canvas id="genderChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>การกระจายตัวตามประเทศ</h3>
+                        <canvas id="countryChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="users-grid" id="users-grid">
+                    <!-- Users will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Products Tab -->
+            <div class="tab-content" id="products">
+                <div class="section-header">
+                    <h2><i class="fas fa-shopping-cart"></i> สินค้า</h2>
+                    <div class="filters">
+                        <select id="category-filter">
+                            <option value="">ทุกหมวดหมู่</option>
+                        </select>
+                        <input type="range" id="price-filter" min="0" max="1000" value="1000">
+                        <span id="price-value">$1000</span>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>ราคาสินค้าตามหมวดหมู่</h3>
+                    <canvas id="productPriceChart"></canvas>
+                </div>
+
+                <div class="products-grid" id="products-grid">
+                    <!-- Products will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Posts Tab -->
+            <div class="tab-content" id="posts">
+                <div class="section-header">
+                    <h2><i class="fas fa-file-alt"></i> โพสต์</h2>
+                    <div class="search-box">
+                        <input type="text" id="post-search" placeholder="ค้นหาโพสต์...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>จำนวนโพสต์ต่อผู้ใช้</h3>
+                    <canvas id="postsPerUserChart"></canvas>
+                </div>
+
+                <div class="posts-container" id="posts-container">
+                    <!-- Posts will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Weather Tab -->
+            <div class="tab-content" id="weather">
+                <div class="section-header">
+                    <h2><i class="fas fa-cloud-sun"></i> ข้อมูลอากาศ</h2>
+                    <div class="location-input">
+                        <input type="text" id="city-input" placeholder="ชื่อเมือง" value="Bangkok">
+                        <button onclick="loadWeather()"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+
+                <div class="weather-info" id="weather-info">
+                    <!-- Weather info will be loaded here -->
+                </div>
+
+                <div class="chart-container">
+                    <h3>อุณหภูมิรายชั่วโมง (จำลอง)</h3>
+                    <canvas id="temperatureChart"></canvas>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>กำลังโหลดข้อมูล...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/index.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
